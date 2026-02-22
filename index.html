@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meta AI Automator - Auto Generate & Download Ratusan Aset</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Space Grotesk', 'sans-serif'],
+                        body: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        ocean: {
+                            950: '#051923',
+                            900: '#0a2647',
+                            800: '#144272',
+                            700: '#205295',
+                            600: '#2c74b3',
+                            500: '#4691c9',
+                        },
+                        accent: {
+                            gold: '#f59e0b',
+                            coral: '#ff6b6b',
+                            mint: '#10b981',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-primary: #051923;
+            --bg-secondary: #0a2647;
+            --bg-card: #0d2d4a;
+            --fg-primary: #f0f9ff;
+            --fg-secondary: #94a3b8;
+            --accent: #f59e0b;
+            --accent-hover: #fbbf24;
+            --border: rgba(255,255,255,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            overflow-x: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--fg-primary);
+        }
+
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .hero-bg {
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(44, 116, 179, 0.4) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 80% 60%, rgba(245, 158, 11, 0.15) 0%, transparent 40%),
+                linear-gradient(180deg, #051923 0%, #0a2647 100%);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .cta-glow {
+            box-shadow: 0 0 40px rgba(245, 158, 11, 0.4), 0 4px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .cta-glow:hover {
+            box-shadow: 0 0 60px rgba(245, 158, 11, 0.6), 0 6px 30px rgba(0,0,0,0.4);
+            transform: translateY(-2px);
+        }
+
+        .glass-card {
+            background: linear-gradient(135deg, rgba(13, 45, 74, 0.8) 0%, rgba(10, 38, 71, 0.6) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sticky-cta {
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .sticky-cta.visible {
+            transform: translateY(0);
+        }
+
+        .strike-anim {
+            position: relative;
+        }
+
+        .strike-anim::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 0;
+            height: 2px;
+            background: #ff6b6b;
+            animation: strike 1s forwards 0.5s;
+        }
+
+        @keyframes strike {
+            to { width: 100%; }
+        }
+
+        /* Timer UI */
+        .timer-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+        }
+
+        .timer-unit {
+            background: #0a2647;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 0.75rem;
+            width: 4.5rem;
+            height: 4.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #f59e0b;
+        }
+
+        /* Pricing Card Refined */
+        .price-card-ref {
+            background: #0d0d0d;
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .price-header-ref {
+            background: #f59e0b;
+            color: #000;
+            text-align: center;
+            padding: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            font-size: 0.875rem;
+            border-bottom-left-radius: 1rem;
+            border-bottom-right-radius: 1rem;
+            width: 70%;
+            margin: 0 auto;
+        }
+
+        .checkout-btn {
+            background: linear-gradient(to bottom, #f59e0b, #d97706);
+            color: #000;
+            font-weight: 900;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .checkout-btn:hover {
+            filter: brightness(1.1);
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+    <!-- HERO SECTION -->
+    <section class="hero-bg min-h-screen relative overflow-hidden flex items-center">
+        <div class="container mx-auto py-12 px-4 relative z-10 text-center">
+            <div class="reveal flex justify-center mb-8">
+                <div class="inline-flex items-center gap-2 bg-accent-gold/20 border border-accent-gold/40 rounded-full px-4 py-2">
+                    <span class="w-2 h-2 bg-accent-gold rounded-full animate-pulse"></span>
+                    <span class="text-accent-gold text-sm font-semibold uppercase tracking-widest">Chrome Extension</span>
+                </div>
+            </div>
+
+            <div class="reveal max-w-4xl mx-auto" style="transition-delay: 0.1s;">
+                <h1 class="font-display text-4xl md:text-5xl lg:text-7xl font-bold leading-tight mb-6 text-white">
+                    Berhenti Klik <span class="text-accent-gold">1000x</span> Sehari,<br>
+                    Biarkan <span class="text-ocean-500">Script</span> yang Bekerja
+                </h1>
+                <p class="text-lg md:text-xl text-slate-300 mb-10 leading-relaxed max-w-2xl mx-auto">
+                    Auto-generate dan auto-download ratusan aset Video & Gambar dari Meta AI.<br class="hidden md:block">
+                    Satu kali setup, tinggal ngopi, portofolio microstock makin gacor.
+                </p>
+            </div>
+
+            <div class="reveal max-w-3xl mx-auto mb-12" style="transition-delay: 0.2s;">
+                <div class="relative">
+                    <div class="absolute -inset-2 bg-gradient-to-r from-ocean-600/30 via-accent-gold/20 to-ocean-600/30 rounded-2xl blur-xl"></div>
+                    <img src="https://raw.githubusercontent.com/ekodwilistianto/testimonimember/main/Meta%20Ai%20Automator%20For%20Video%20%26%20Image.jpg" alt="Meta AI Automator" class="relative rounded-xl border border-white/10 w-full shadow-2xl">
+                </div>
+            </div>
+
+            <div class="reveal text-center" style="transition-delay: 0.4s;">
+                <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                    <!-- Updated to scroll to pricing section -->
+                    <a href="#pricing" class="cta-glow checkout-btn inline-block px-12 py-5 rounded-xl text-lg">
+                        Ambil Sekarang - Rp 255.000
+                    </a>
+                    <a href="https://www.youtube.com/watch?v=KuNqA-1U9xg" target="_blank" class="inline-block border-2 border-white/20 text-white hover:bg-white/10 font-bold text-lg px-12 py-5 rounded-xl transition-all">
+                        Tonton Video Penjelasan
+                    </a>
+                </div>
+                <p class="text-slate-400 text-sm mt-4 italic">Akses instan, Tanpa ribet.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROBLEM SECTION -->
+    <section class="bg-ocean-950 py-24 px-4">
+        <div class="container mx-auto text-center">
+            <div class="reveal mb-16">
+                <span class="text-accent-coral text-sm font-semibold tracking-wider uppercase">Masalah yang Kamu Hadapi</span>
+                <h2 class="font-display text-3xl md:text-5xl font-bold mt-4 text-white">Sudah Berapa Jam Terbuang Hari Ini?</h2>
+            </div>
+            <div class="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto text-left">
+                <div class="reveal glass-card rounded-2xl p-6 flex gap-5 items-start">
+                    <div class="w-14 h-14 bg-accent-coral/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <svg class="w-7 h-7 text-accent-coral" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl mb-2 text-white">Klik Manual Sampai Pegal</h3>
+                        <p class="text-slate-400 text-sm">Ulangi proses generate ratusan kali setiap hari. Sangat melelahkan dan membuang waktu produktif Anda.</p>
+                    </div>
+                </div>
+                <div class="reveal glass-card rounded-2xl p-6 flex gap-5 items-start">
+                    <div class="w-14 h-14 bg-accent-coral/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <svg class="w-7 h-7 text-accent-coral" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl mb-2 text-white">Kalah Saing Kreator Lain</h3>
+                        <p class="text-slate-400 text-sm">Mereka upload ribuan aset/bulan menggunakan AI otomatis. Anda masih puluhan karena manual.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOLUTION SECTION -->
+    <section class="bg-ocean-900 py-24 px-4">
+        <div class="container mx-auto text-center">
+            <div class="reveal mb-16">
+                <span class="text-accent-mint text-sm font-semibold tracking-wider uppercase">Solusi Cerdas</span>
+                <h2 class="font-display text-3xl md:text-5xl font-bold mt-4 text-white">Automasi Meta AI Secara <span class="text-accent-gold">Brutal</span></h2>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto text-white">
+                <div class="reveal glass-card rounded-2xl p-6">
+                    <h3 class="font-bold text-lg mb-2">Auto Generate</h3>
+                    <p class="text-slate-400 text-sm">Input semua prompt, klik sekali, script akan bekerja tanpa henti.</p>
+                </div>
+                <div class="reveal glass-card rounded-2xl p-6">
+                    <h3 class="font-bold text-lg mb-2">Auto Download</h3>
+                    <p class="text-slate-400 text-sm">Download otomatis saat proses selesai. Langsung tersimpan di folder PC.</p>
+                </div>
+                <div class="reveal glass-card rounded-2xl p-6">
+                    <h3 class="font-bold text-lg mb-2">Image & Video</h3>
+                    <p class="text-slate-400 text-sm">Mendukung generate gambar dan video 5 detik secara bersamaan.</p>
+                </div>
+                <div class="reveal glass-card rounded-2xl p-6">
+                    <h3 class="font-bold text-lg mb-2">Chrome Extension</h3>
+                    <p class="text-slate-400 text-sm">Berjalan langsung di browser Chrome, sangat ringan dan tanpa instalasi berat.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- COMPARISON SECTION -->
+    <section class="bg-ocean-950 py-24 px-4">
+        <div class="container mx-auto text-center">
+            <div class="reveal mb-16">
+                <h2 class="font-display text-3xl md:text-5xl font-bold text-white">Manual vs <span class="text-accent-gold">Automator</span></h2>
+            </div>
+            <div class="max-w-5xl mx-auto flex flex-col md:flex-row gap-8 text-left">
+                <div class="flex-1 glass-card rounded-3xl p-8 border-l-4 border-accent-coral">
+                    <h3 class="text-accent-coral font-bold text-xl mb-6">Tanpa Automator</h3>
+                    <ul class="space-y-4 text-slate-400 text-sm">
+                        <li>✕ Generate satu per satu</li>
+                        <li>✕ Harus standby depan monitor</li>
+                        <li>✕ Download manual per file</li>
+                        <li>✕ Max 50 aset/hari (Lelah)</li>
+                    </ul>
+                </div>
+                <div class="flex-1 glass-card rounded-3xl p-8 border-l-4 border-accent-mint shadow-xl">
+                    <h3 class="text-accent-mint font-bold text-xl mb-6">Pakai Automator</h3>
+                    <ul class="space-y-4 text-slate-300 text-sm">
+                        <li>✓ Input sekaligus, jalan otomatis</li>
+                        <li>✓ Tinggal tidur atau ngopi</li>
+                        <li>✓ Auto-download ke folder</li>
+                        <li>✓ 500+ aset/hari (Gacor)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- IMPORTANT NOTE SECTION -->
+    <section class="bg-ocean-950 py-12 px-4">
+        <div class="container mx-auto max-w-3xl">
+            <div class="reveal bg-accent-coral/5 border border-accent-coral/20 rounded-3xl p-8 shadow-2xl">
+                <h2 class="font-display text-2xl font-bold text-accent-coral mb-8 flex items-center gap-3 uppercase">
+                    ⚠️ Catatan Penting
+                </h2>
+                <ul class="space-y-6 text-slate-300">
+                    <li class="flex items-start gap-4">
+                        <span class="text-xl">🧩</span>
+                        <span class="text-lg">Running Di PC ( Google Chrome Extension )</span>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <span class="text-xl">🧩</span>
+                        <span class="text-lg">Akan Terus Diupdate <span class="text-slate-500 text-base">( Namun Ketika Ada TOS yang berubah dari pihak Meta Ai & kita gak dikasi akses, Maka tools ini bisa jadi non-aktif )</span></span>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <span class="text-xl">🧩</span>
+                        <span class="text-lg font-bold text-accent-coral">Tidak Ada Garansi Uang Kembali.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING SECTION -->
+    <section id="pricing" class="bg-ocean-950 py-24 px-4 relative overflow-hidden">
+        <div class="container mx-auto">
+            <div class="reveal text-center mb-12">
+                <span class="text-accent-gold font-bold tracking-widest text-sm uppercase">PENAWARAN TERBATAS</span>
+                <h2 class="font-display text-3xl md:text-6xl font-black mt-4 leading-tight uppercase text-white">
+                    INVESTASI UNTUK MASA DEPAN<br>MICROSTOCKMU
+                </h2>
+            </div>
+
+            <!-- Timer Card -->
+            <div class="reveal max-w-lg mx-auto mb-16">
+                <div class="timer-box backdrop-blur-sm">
+                    <div class="text-center text-slate-500 font-bold mb-6 text-xs tracking-widest uppercase">HARGA PROMO BERAKHIR DALAM:</div>
+                    <div class="flex justify-center items-center gap-4 md:gap-8" id="countdown">
+                        <div class="text-center">
+                            <div class="timer-unit" id="hours">23</div>
+                            <div class="text-slate-500 text-[10px] font-bold mt-2 uppercase">JAM</div>
+                        </div>
+                        <div class="text-accent-gold font-black text-2xl mb-6">:</div>
+                        <div class="text-center">
+                            <div class="timer-unit" id="minutes">59</div>
+                            <div class="text-slate-500 text-[10px] font-bold mt-2 uppercase">MENIT</div>
+                        </div>
+                        <div class="text-accent-gold font-black text-2xl mb-6">:</div>
+                        <div class="text-center">
+                            <div class="timer-unit" id="seconds">42</div>
+                            <div class="text-slate-500 text-[10px] font-bold mt-2 uppercase">DETIK</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing Box -->
+            <div class="reveal max-w-md mx-auto relative">
+                <div class="absolute -inset-4 bg-accent-gold rounded-[2.5rem] blur opacity-5"></div>
+                
+                <div class="price-card-ref relative">
+                    <div class="price-header-ref uppercase">PROMO TERBATAS</div>
+
+                    <div class="p-10 text-center">
+                        <div class="mb-8">
+                            <div class="text-slate-500 text-sm font-bold uppercase tracking-widest mb-1">HARGA NORMAL</div>
+                            <div class="text-slate-500 text-2xl font-bold strike-anim inline-block opacity-60">Rp 555.000</div>
+                        </div>
+
+                        <div class="mb-10">
+                            <div class="text-accent-gold text-sm font-black uppercase tracking-widest mb-2">HARGA HARI INI</div>
+                            <div class="font-display text-7xl font-black text-white">Rp 255.000</div>
+                            <div class="text-accent-mint font-bold text-sm mt-3 italic uppercase tracking-wider">Hemat Rp 300.000 (54%)</div>
+                        </div>
+
+                        <!-- Direct Checkout Link -->
+                        <a href="https://ekodwilistianto.com/ekodwi.id/z5o35myjemj1/checkout?token=cGFyYW1zPSU1QiU1RCZiaWRfcHJpY2U9MCZxdHlfcHJvZD0x" target="_blank" class="checkout-btn block w-full py-6 rounded-2xl text-center text-xl uppercase tracking-widest mb-8 shadow-lg shadow-accent-gold/20">
+                            BELI SEKARANG
+                        </a>
+
+                        <div class="flex items-center justify-center gap-6 text-slate-500 text-[10px] uppercase font-bold tracking-widest mb-10 opacity-70">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-accent-gold" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path></svg>
+                                <span>PEMBAYARAN AMAN</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-accent-gold" fill="currentColor" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                                <span>AKSES INSTAN</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-8 border-t border-white/5">
+                            <div class="text-slate-600 text-[10px] font-bold uppercase tracking-widest mb-4">METODE PEMBAYARAN:</div>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <span class="bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg text-[9px] font-black text-slate-400 uppercase tracking-widest">QRIS</span>
+                                <span class="bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg text-[9px] font-black text-slate-400 uppercase tracking-widest">Bank Transfer</span>
+                                <span class="bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg text-[9px] font-black text-slate-400 uppercase tracking-widest">E-Wallet</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-slate-600 text-[10px] text-center mt-12 uppercase tracking-widest font-bold leading-relaxed max-w-xs mx-auto opacity-50 text-white">
+                    TRANSAKSI DIPROSES MELALUI LYNK.ID YANG TERPERCAYA DAN AMAN.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-ocean-950 py-12 px-4 border-t border-white/5 text-center">
+        <p class="text-slate-600 text-xs">© 2025 Meta AI Automator. All rights reserved.</p>
+    </footer>
+
+    <!-- STICKY CTA -->
+    <div class="sticky-cta fixed bottom-0 left-0 right-0 bg-[#0d0321]/95 backdrop-blur-xl border-t border-white/10 px-6 py-4 z-50 shadow-2xl md:hidden" id="stickyCta">
+        <div class="container mx-auto flex items-center justify-between gap-4">
+            <div class="flex flex-col">
+                <div class="text-slate-500 text-[11px] line-through font-bold opacity-70">Rp 555.000</div>
+                <div class="font-display text-xl font-black text-white leading-tight">Rp 255.000</div>
+            </div>
+            <!-- Points to checkout directly -->
+            <a href="https://ekodwilistianto.com/ekodwi.id/z5o35myjemj1/checkout?token=cGFyYW1zPSU1QiU1RCZiaWRfcHJpY2U9MCZxdHlfcHJvZD0x" target="_blank" class="checkout-btn px-6 py-3 rounded-xl uppercase text-sm tracking-widest shadow-xl shadow-accent-gold/20 flex-shrink-0">
+                Beli Sekarang
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { 
+                    if (entry.isIntersecting) entry.target.classList.add('visible'); 
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        function initCountdown() {
+            const INITIAL_HOURS = 23, INITIAL_MINS = 59, INITIAL_SECS = 42;
+            let targetTime = new Date().getTime() + (INITIAL_HOURS * 3600000) + (INITIAL_MINS * 60000) + (INITIAL_SECS * 1000);
+            
+            setInterval(() => {
+                const now = new Date().getTime();
+                let distance = targetTime - now;
+                
+                if (distance < 0) { 
+                    targetTime = new Date().getTime() + (INITIAL_HOURS * 3600000) + (INITIAL_MINS * 60000) + (INITIAL_SECS * 1000); 
+                    distance = targetTime - now; 
+                }
+                
+                document.getElementById("hours").innerHTML = Math.floor((distance % 86400000) / 3600000).toString().padStart(2, '0');
+                document.getElementById("minutes").innerHTML = Math.floor((distance % 3600000) / 60000).toString().padStart(2, '0');
+                document.getElementById("seconds").innerHTML = Math.floor((distance % 60000) / 1000).toString().padStart(2, '0');
+            }, 1000);
+        }
+
+        const stickyCta = document.getElementById('stickyCta');
+        window.addEventListener('scroll', () => { 
+            if (window.scrollY > 800) stickyCta.classList.add('visible'); 
+            else stickyCta.classList.remove('visible'); 
+        }, { passive: true });
+
+        // Smooth Scroll - Logic to handle internal anchors (#)
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#' && href.startsWith('#')) {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        window.scrollTo({ 
+                            top: target.offsetTop - 20, 
+                            behavior: 'smooth' 
+                        });
+                    }
+                }
+            });
+        });
+
+        window.onload = () => { 
+            initScrollReveal(); 
+            initCountdown(); 
+        };
+    </script>
+</body>
+</html>
